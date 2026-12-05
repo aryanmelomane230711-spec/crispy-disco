@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="darkreader-lock" content="true" />
+  <title>BlushStudy — Smart Pomodoro & Subject Log</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar / Navigation Menu -->
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🍓</div>
+        <div>
+          <h1>BlushStudy</h1>
+          <p class="brand-sub">Smart Pomodoro &amp; Log</p>
+        </div>
+      </div>
+
+      <nav class="menu">
+        <button class="menu-btn active" data-view="pomodoro" type="button">
+          <span class="menu-icon" aria-hidden="true">⏱️</span>
+          <span>Subject &amp; Timer</span>
+        </button>
+        <button class="menu-btn" data-view="todos" type="button">
+          <span class="menu-icon" aria-hidden="true">✅</span>
+          <span>To-Do &amp; Targets</span>
+          <span class="badge" id="todo-badge">0</span>
+        </button>
+        <button class="menu-btn" data-view="logs" type="button">
+          <span class="menu-icon" aria-hidden="true">📖</span>
+          <span>Study Log</span>
+          <span class="badge" id="log-badge">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="live-clock-card">
+          <span class="clock-label">Current Time</span>
+          <strong id="live-clock">--:--:--</strong>
+          <span id="live-date" class="clock-date">---</span>
+        </div>
+
+        <div class="sound-controls">
+          <label class="sound-label" for="alarm-tone">Buzzer Tone</label>
+          <div class="sound-row">
+            <select id="alarm-tone">
+              <option value="buzz">Classic Buzz</option>
+              <option value="chime">Soft Chime</option>
+              <option value="bell">Study Bell</option>
+            </select>
+            <button id="test-sound-btn" class="btn btn-soft btn-sm" type="button" title="Test buzzer sound">
+              🔔 Test
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Summary Bar -->
+      <header class="top-bar">
+        <div class="greeting">
+          <h2 id="view-title">Subject &amp; Pomodoro Timer</h2>
+          <p id="view-subtitle">Pick or write your subject, set your focus duration, and start studying.</p>
+        </div>
+        <div class="quick-stats">
+          <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" aria-label="Toggle theme">
+            <span class="theme-icon">🌙</span>
+            <span class="theme-label">Dark Mode</span>
+          </button>
+          <div class="stat-pill">
+            <span class="stat-label">Today's Focus</span>
+            <strong id="today-minutes">0 min</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Targets Done</span>
+            <strong id="targets-summary">0 / 0</strong>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW 1: Subject & Pomodoro Timer -->
+      <section id="view-pomodoro" class="view active" aria-labelledby="view-title">
+        <div class="pomodoro-grid">
+          <!-- Subject & Timer Setup Card -->
+          <div class="card subject-card">
+            <h3>1. What are you studying?</h3>
+            <div class="form-group">
+              <label for="subject-input">Subject Name</label>
+              <input
+                type="text"
+                id="subject-input"
+                placeholder="e.g. Organic Chemistry, Calculus, History..."
+                autocomplete="off"
+                maxlength="60"
+              />
+            </div>
+
+            <div class="recent-subjects" id="recent-subjects" aria-label="Recent subjects">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="divider"></div>
+
+            <h3>2. Set Pomodoro Accordingly</h3>
+            <div class="presets-row" role="group" aria-label="Timer presets">
+              <button class="preset-btn active" data-work="25" data-break="5" type="button">25 / 5 min</button>
+              <button class="preset-btn" data-work="45" data-break="10" type="button">45 / 10 min</button>
+              <button class="preset-btn" data-work="50" data-break="10" type="button">50 / 10 min</button>
+              <button class="preset-btn" data-work="15" data-break="3" type="button">15 / 3 min</button>
+            </div>
+
+            <div class="custom-times">
+              <div class="form-group">
+                <label for="work-minutes">Focus (min)</label>
+                <input type="number" id="work-minutes" min="1" max="180" value="25" />
+              </div>
+              <div class="form-group">
+                <label for="break-minutes">Break (min)</label>
+                <input type="number" id="break-minutes" min="1" max="60" value="5" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="session-note">Session Goal / Topic (optional)</label>
+              <input
+                type="text"
+                id="session-note"
+                placeholder="e.g. Chapter 4 practice problems"
+                maxlength="80"
+              />
+            </div>
+
+            <button id="apply-subject-btn" class="btn btn-secondary btn-full" type="button">
+              Save Subject &amp; Apply Timer
+            </button>
+          </div>
+
+          <!-- Clock & Timer Display Card -->
+          <div class="card timer-card" id="timer-card">
+            <div class="mode-tabs" role="tablist">
+              <button class="mode-tab active" data-mode="focus" type="button" role="tab">Focus</button>
+              <button class="mode-tab" data-mode="break" type="button" role="tab">Short Break</button>
+            </div>
+
+            <div class="active-subject-banner">
+              <span class="dot"></span>
+              <span id="active-subject-display">General Study</span>
+            </div>
+
+            <div class="clock-ring-wrapper">
+              <svg class="progress-ring" viewBox="0 0 240 240" aria-hidden="true">
+                <circle class="ring-bg" cx="120" cy="120" r="106" />
+                <circle class="ring-progress" id="ring-progress" cx="120" cy="120" r="106" />
+              </svg>
+              <div class="timer-center">
+                <div class="timer-display" id="timer-display">25:00</div>
+                <div class="timer-status" id="timer-status">Ready to focus</div>
+              </div>
+            </div>
+
+            <div class="timer-actions">
+              <button id="start-pause-btn" class="btn btn-primary btn-lg" type="button">
+                ▶ Start Focus
+              </button>
+              <button id="reset-btn" class="btn btn-soft" type="button">↺ Reset</button>
+              <button id="log-now-btn" class="btn btn-soft" type="button" title="Log elapsed study time now">
+                📝 Log Elapsed
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: To-Do List & Targets -->
+      <section id="view-todos" class="view" aria-labelledby="view-title">
+        <div class="todos-layout">
+          <div class="card target-card">
+            <div class="target-header">
+              <div>
+                <h3>Daily Study Target</h3>
+                <p class="muted">Set how many tasks or focus sessions you aim to finish today.</p>
+              </div>
+              <div class="target-input-wrap">
+                <label for="daily-target-input">Target Tasks</label>
+                <input type="number" id="daily-target-input" min="1" max="50" value="4" />
+              </div>
+            </div>
+            <div class="progress-bar-bg" aria-label="Daily target progress">
+              <div class="progress-bar-fill" id="target-progress-fill" style="width: 0%"></div>
+            </div>
+            <p class="target-caption" id="target-caption">0 of 4 daily targets completed</p>
+          </div>
+
+          <div class="card">
+            <h3>Add Study Task</h3>
+            <form id="todo-form" class="todo-form">
+              <input
+                type="text"
+                id="todo-text"
+                placeholder="Write a study task or target (e.g. Solve 10 integrals)..."
+                required
+                maxlength="100"
+              />
+              <input
+                type="text"
+                id="todo-subject"
+                placeholder="Subject (optional)"
+                maxlength="40"
+              />
+              <button class="btn btn-primary" type="submit">+ Add Target</button>
+            </form>
+
+            <div class="todo-filters">
+              <button class="filter-chip active" data-filter="all" type="button">All</button>
+              <button class="filter-chip" data-filter="pending" type="button">Pending</button>
+              <button class="filter-chip" data-filter="done" type="button">Completed</button>
+              <button id="clear-done-todos" class="btn-link" type="button">Clear Completed</button>
+            </div>
+
+            <ul id="todo-list" class="todo-list">
+              <!-- Populated dynamically -->
+            </ul>
+            <p id="todo-empty" class="empty-state">No study targets yet. Add one above to get started!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: Study Log -->
+      <section id="view-logs" class="view" aria-labelledby="view-title">
+        <div class="logs-layout">
+          <div class="card subject-breakdown-card">
+            <div class="card-header-row">
+              <h3>Subject Time Breakdown</h3>
+              <button id="clear-logs-btn" class="btn btn-soft btn-sm" type="button">Clear All Logs</button>
+            </div>
+            <div id="subject-breakdown" class="breakdown-list">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <h3>Logged Study Sessions</h3>
+              <span class="muted" id="total-logged-label">Total: 0 min</span>
+            </div>
+            <div class="table-wrap">
+              <table class="log-table">
+                <thead>
+                  <tr>
+                    <th>Subject</th>
+                    <th>Topic / Note</th>
+                    <th>Time Window</th>
+                    <th>Duration</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="log-table-body">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+            <p id="log-empty" class="empty-state">
+              No study sessions logged yet. Complete a Pomodoro or click "Log Elapsed" to record your study time!
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Buzzing Alarm Modal -->
+  <div id="alarm-modal" class="alarm-modal hidden" role="alertdialog" aria-modal="true" aria-labelledby="alarm-title">
+    <div class="alarm-box">
+      <div class="alarm-bell" aria-hidden="true">⏰</div>
+      <h2 id="alarm-title">Time's Up!</h2>
+      <p id="alarm-message">Your Pomodoro session is complete.</p>
+      <div class="alarm-actions">
+        <button id="dismiss-alarm-btn" class="btn btn-primary btn-lg" type="button">
+          Stop Buzzer &amp; Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
